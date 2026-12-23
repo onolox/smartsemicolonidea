@@ -1,10 +1,8 @@
 import com.intellij.codeInsight.editorActions.BackspaceHandlerDelegate;
-import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.editor.Caret;
 import com.intellij.openapi.editor.CaretModel;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.ui.playback.commands.ActionCommand;
 import com.intellij.psi.PsiFile;
 
 public class SBackspace extends BackspaceHandlerDelegate {
@@ -18,12 +16,11 @@ public class SBackspace extends BackspaceHandlerDelegate {
             final CaretModel caretModel = editor.getCaretModel();
             final Caret caret = caretModel.getCurrentCaret();
 
-            if ((caretModel.getVisualPosition().getLine() == SSemicolon.linhaPontoVirgula) && (caretModel.getVisualPosition().getColumn() == SSemicolon.colunaAtual)) {
+            if ((caretModel.getVisualPosition().getLine() == SSemicolon.linhaPontoVirgula) && (caretModel.getVisualPosition().getColumn() == SSemicolon.colunaAtual)
+                    && document.getCharsSequence().length() > SSemicolon.posicaoPontoVirgula && document.getCharsSequence().charAt(SSemicolon.posicaoPontoVirgula) == ';') {
 
-                ActionManager actionManager = ActionManager.getInstance();
-                AnAction actionHandler = actionManager.getAction(IdeActions.ACTION_UNDO);
-                actionManager.tryToExecute(actionHandler, ActionCommand.getInputEvent(IdeActions.ACTION_UNDO), editor.getComponent(), null, true);
-
+                // Not Undo: the IDE groups the ";" with the text typed before it, and would remove both
+                document.deleteString(SSemicolon.posicaoPontoVirgula, SSemicolon.posicaoPontoVirgula + 1);
                 document.insertString(caret.getOffset(), ";" + c);
                 caret.moveToOffset(caret.getOffset() + 2);
             }
