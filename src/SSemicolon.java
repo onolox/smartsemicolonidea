@@ -9,13 +9,13 @@ import com.intellij.psi.PsiFile;
  */
 public class SSemicolon extends TypedHandlerDelegate {
     protected static Boolean pontoVirgula = false;
-    protected static int linhaPontoVirgula, colunaAtual;
+    protected static int linhaPontoVirgula, colunaAtual, posicaoPontoVirgula;
 
     public Result beforeCharTyped(char c, Project project, final Editor editor, PsiFile file, FileType fileType) {
         Result result = Result.CONTINUE;
         String extension = fileType.getDefaultExtension();
 
-        if (extension.equals("java") || extension.equals("js") || extension.equals("dart")) {
+        if (extension.equals("java") || extension.equals("js") || extension.equals("dart") || extension.equals("rs")) {
             if (c == ';') {
                 final Document document = editor.getDocument();
                 final CaretModel caretModel = editor.getCaretModel();
@@ -43,7 +43,8 @@ public class SSemicolon extends TypedHandlerDelegate {
                         if (!caret.getSelectedText().contains(";")) {        // não tem ;
                             caret.setSelection(colunaAtual, colunaAtual);
                             caret.moveToOffset(caret.getVisualLineEnd() - 1);
-                            document.insertString(caret.getOffset(), ";");
+                            posicaoPontoVirgula = caret.getOffset();
+                            document.insertString(posicaoPontoVirgula, ";");
                             if (caret.getVisualLineEnd() - 2 == posicaoInicial)
                                 caret.moveToVisualPosition(new VisualPosition(caret.getVisualPosition().line, caret.getVisualLineEnd()));
                             else caret.moveToOffset(posicaoInicial);
